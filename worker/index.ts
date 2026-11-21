@@ -1,6 +1,6 @@
 import { TOOLS, CHATS, buildPrompt, GEN_PREAMBLE } from '../shared/toolkit'
 
-interface Env { ASSETS: { fetch(r: Request): Promise<Response> }; GEMINI_API_KEY?: string; BUDGET?: any }
+interface Env { ASSETS: { fetch(r: Request): Promise<Response> }; GEMINI_API_KEY?: string; GROQ_API_KEY?: string; GROQ_MODEL?: string; OPENROUTER_API_KEY?: string; OPENROUTER_MODEL?: string; BUDGET?: any }
 
 // Global daily cap on Gemini calls, shared by every visitor. Fails closed.
 const DAILY_CALL_CAP = 100
@@ -68,6 +68,43 @@ async function gemini(env: Env, system: string, contents: unknown[], asJson: boo
   throw new Error(lastErr)
 }
 
+async function chatCompletions(env: Env, endpoint: string, key: string, model: string, system: string, contents: any[], asJson: boolean): Promise<string> {
+  if (!(await spend(env))) throw new Error('The daily AI limit for this site has been reached. Please try again tomorrow.')
+  const messages: any[] = [{ role: 'system', content: system }]
+  for (const c of contents) {
+    const text = ((c && c.parts) || []).map((p: any) => p.text || '').filter(Boolean).join('\n')
+    if (text) messages.push({ role: c.role === 'model' ? 'assistant' : 'user', content: text })
+  }
+  const body: any = { model, messages, temperature: 0.7, max_tokens: 8192 }
+  if (asJson) body.response_format = { type: 'json_object' }
+  const post = () => fetch(endpoint, { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${key}` }, body: JSON.stringify(body) })
+  let res = await post()
+  if (res.status === 400 && asJson) { delete body.response_format; res = await post() }
+  if (!res.ok) throw new Error(`model ${res.status}`)
+  const data: any = await res.json()
+  const text = ((data && data.choices) || []).map((c: any) => (c && c.message && c.message.content) || '').join('').trim()
+  if (!text) throw new Error('Empty response')
+  return text
+}
+
+function hasAiKey(env: Env): boolean {
+  return !!(env.GEMINI_API_KEY || env.GROQ_API_KEY || env.OPENROUTER_API_KEY)
+}
+
+async function ai(env: Env, system: string, contents: any[], asJson: boolean): Promise<string> {
+  const attempts: (() => Promise<string>)[] = []
+  if (env.GEMINI_API_KEY) attempts.push(() => gemini(env, system, contents, asJson))
+  const textOnly = !contents.some((c) => ((c && c.parts) || []).some((p: any) => p.inlineData))
+  if (textOnly && env.GROQ_API_KEY) attempts.push(() => chatCompletions(env, 'https://api.groq.com/openai/v1/chat/completions', env.GROQ_API_KEY!, env.GROQ_MODEL || 'openai/gpt-oss-120b', system, contents, asJson))
+  if (textOnly && env.OPENROUTER_API_KEY) attempts.push(() => chatCompletions(env, 'https://openrouter.ai/api/v1/chat/completions', env.OPENROUTER_API_KEY!, env.OPENROUTER_MODEL || 'google/gemma-4-31b-it:free', system, contents, asJson))
+  if (!attempts.length) throw new Error('AI is not configured on this deployment.')
+  let lastErr = 'AI service is busy'
+  for (const run of attempts) {
+    try { return await run() } catch (e: any) { lastErr = (e && e.message) || lastErr }
+  }
+  throw new Error(lastErr)
+}
+
 function attachmentPart(att: any) {
   if (!att) return null
   if (typeof att.data !== 'string' || !MIME_OK.includes(att.mime)) throw new Error('Unsupported attachment type.')
@@ -79,7 +116,7 @@ function attachmentPart(att: any) {
 
 async function handleAI(req: Request, env: Env): Promise<Response> {
   if (req.method !== 'POST') return json({ error: 'POST only' }, 405)
-  if (!env.GEMINI_API_KEY) return json({ error: 'AI is not configured on this deployment.' }, 503)
+  if (!hasAiKey(env)) return json({ error: 'AI is not configured on this deployment.' }, 503)
   const ip = req.headers.get('cf-connecting-ip') || 'unknown'
   if (limited(ip)) return json({ error: 'Too many requests. Please wait a few minutes.' }, 429)
   const raw = await req.text()
@@ -98,14 +135,14 @@ async function handleAI(req: Request, env: Env): Promise<Response> {
         return { role: m.role === 'model' ? 'model' : 'user', parts }
       })
       if (!contents.length || contents[contents.length - 1].role !== 'user') return json({ error: 'No message' }, 400)
-      const text = await gemini(env, `${GEN_PREAMBLE}\n${chat.system}`, contents, false)
+      const text = await ai(env, `${GEN_PREAMBLE}\n${chat.system}`, contents, false)
       return json({ text })
     }
     const spec = TOOLS.find((t) => t.id === body.tool)
     if (!spec) return json({ error: 'Unknown tool' }, 400)
     const parts: any[] = [{ text: buildPrompt(spec, body.inputs || {}) }]
     if (spec.upload) { const a = attachmentPart(body.attachment); if (a) parts.push(a) }
-    const text = await gemini(env, GEN_PREAMBLE, [{ role: 'user', parts }], true)
+    const text = await ai(env, GEN_PREAMBLE, [{ role: 'user', parts }], true)
     let data: unknown
     try { data = JSON.parse(text.replace(/^```json\s*|```\s*$/g, '')) } catch { return json({ error: 'The AI returned something unreadable. Try again.' }, 502) }
     return json({ data })
@@ -117,7 +154,7 @@ async function handleAI(req: Request, env: Env): Promise<Response> {
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
-    if (url.pathname === '/api/ai/status') return json({ enabled: !!env.GEMINI_API_KEY && !!env.BUDGET })
+    if (url.pathname === '/api/ai/status') return json({ enabled: hasAiKey(env) && !!env.BUDGET })
     if (url.pathname === '/api/ai') return handleAI(req, env)
     if (url.pathname.startsWith('/api/')) return json({ error: 'Not found' }, 404)
     return env.ASSETS.fetch(req)
