@@ -87,6 +87,7 @@ export function ToolkitHub() {
       <div className="tk-grid">
         {list.map((t) => <Link key={t.id} className="tk-tool" to={`/toolkit/${t.id}`}><h3>{t.title}</h3><p>{t.blurb}</p></Link>)}
         {chats.map(([id, c]) => <Link key={id} className="tk-tool" to={`/toolkit/${id}`}><h3>{c.title}</h3><p>{c.blurb}</p></Link>)}
+        <Link className="tk-tool" to="/toolkit/classroom"><h3>Classroom (AI teacher and classmates)</h3><p>Type a topic. An AI teacher and two AI classmates teach it with a whiteboard, a game, a quiz and a home project. Ask questions live.</p></Link>
         <Link className="tk-tool" to="/toolkit/assistant"><h3>AI Assistant (one chat, three helpers)</h3><p>Homework coach, study assistant and coding helper in one window. Pick a helper, then chat.</p></Link>
         <Link className="tk-tool" to="/toolkit/roster"><h3>Class Roster and Report Comments</h3><p>Keep a class list in this browser and draft a comment per student. Initials only, stored on your device.</p></Link>
         <Link className="tk-tool" to="/toolkit/library"><h3>Worksheet Library</h3><p>Ready made worksheets, filtered by country, curriculum, subject and grade. No AI needed.</p></Link>

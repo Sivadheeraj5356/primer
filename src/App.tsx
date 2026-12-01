@@ -8,6 +8,7 @@ import { Home } from './routes/Home'
 import { Learn } from './routes/Learn'
 import { Play } from './routes/Play'
 import { Parents } from './routes/Parents'
+import { ClassroomPage } from './classroom/Classroom'
 import { ToolkitHub, ToolPage, LibraryPage, DrillsPage } from './toolkit/Toolkit'
 
 export default function App() {
@@ -23,6 +24,7 @@ export default function App() {
           <Route path="/play/:domain" element={<Play />} />
           <Route path="/parents" element={<Parents />} />
           <Route path="/toolkit" element={<ToolkitHub />} />
+          <Route path="/toolkit/classroom" element={<ClassroomPage />} />
           <Route path="/toolkit/roster" element={<RosterPage />} />
           <Route path="/toolkit/assistant" element={<AssistantPage />} />
           <Route path="/toolkit/library" element={<LibraryPage />} />

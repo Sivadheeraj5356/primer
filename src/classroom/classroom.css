@@ -1,0 +1,15 @@
+.cr-board { width: 100%; max-height: 360px; background: #fff; border: 1px solid #e4dcc8; border-radius: 12px; stroke: #1b381e; stroke-width: 0.8; fill: none; }
+.cr-board text { stroke: none; }
+.cr-nav { display: flex; flex-wrap: wrap; gap: 6px; }
+.cr-lines { margin: 8px 0; }
+.cr-line { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: #f6f1e3; line-height: 1.5; }
+.cr-line.on { background: #e2efe6; outline: 2px solid #1f5c45; }
+.cr-ask { margin: 14px 0; }
+.cr-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 8px 0; }
+.cr-ms { display: flex; gap: 12px; align-items: flex-start; }
+.cr-center { font-weight: 800; font-size: 20px; color: #1b381e; margin: 8px 0; }
+.cr-ok { background: #d9efe0; border-color: #1f5c45; }
+.cr-no { background: #f8dcd5; border-color: #b23a22; }
+.cr-ok-t { color: #1f5c45; font-weight: 700; }
+.cr-no-t { color: #b23a22; font-weight: 700; }
+.cr-chip { border: 0; cursor: pointer; font: inherit; font-size: 14px; font-weight: 600; }
