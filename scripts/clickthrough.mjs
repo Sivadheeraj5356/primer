@@ -1,6 +1,6 @@
 import puppeteer from 'puppeteer-core'
-const base = 'http://localhost:4184/'
-const b = await puppeteer.launch({ executablePath: '/usr/bin/google-chrome', headless: 'new',
+const base = process.env.PRIMER_TEST_URL || 'http://127.0.0.1:4184/'
+const b = await puppeteer.launch({ executablePath: process.env.CHROME_PATH || (process.platform === 'win32' ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome'), headless: true,
   args: ['--no-sandbox', '--disable-gpu', '--window-size=1280,900'] })
 const page = await b.newPage()
 await page.setViewport({ width: 1280, height: 900 })
@@ -71,3 +71,4 @@ ok('parents shows privacy note', await page.evaluate(() => document.body.innerTe
 
 console.log(log.join('\n'))
 await b.close()
+if (log.some(line => line.startsWith('FAIL'))) process.exitCode = 1
