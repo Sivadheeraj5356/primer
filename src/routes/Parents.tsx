@@ -1,3 +1,4 @@
+import { ProgressTransfer } from '../components/ProgressTransfer'
 import { Box, Button, Card, Flex, Grid, Heading, Separator, Table, Text } from '@radix-ui/themes'
 import { useLearner } from '../components/LearnerContext'
 import { ProgressRing } from '../components/ProgressRing'
@@ -106,6 +107,7 @@ export function Parents() {
             Fonts load from Google Fonts' CDN. Do not enter a real child's full name or personal details;
             a first name or nickname is enough.
           </Text>
+          <ProgressTransfer />
           <Separator size="4" />
           <Flex gap="3" align="center">
             <Button
