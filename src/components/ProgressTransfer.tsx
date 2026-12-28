@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Button, Flex, Text } from '@radix-ui/themes'
 import { useLearner } from './LearnerContext'
-import { listLearners, saveLearner } from '../engine/storage'
+import { temporaryProgress, listLearners, saveLearner } from '../engine/storage'
 import { SKILLS } from '../engine/skills'
 import type { LearnerState } from '../engine/mastery'
 
@@ -57,7 +57,7 @@ export function ProgressTransfer() {
       const name = 'Restored ' + i
       saveLearner({ name, ...copy })
       switchLearner(name)
-      setMessage('Opened a new profile called ' + name + '.')
+      setMessage(temporaryProgress() ? 'Opened ' + name + ' in this tab only. Keep the original file.' : 'Opened a new profile called ' + name + '.')
     } catch { setMessage('Could not restore. Check the Primer file and available browser storage.') }
   }
   return <>

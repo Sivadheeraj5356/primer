@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useState, type ReactNode } from 'react'
 import type { LearnerState } from '../engine/mastery'
-import { DEMO_LEARNER, getActiveLearnerName, listLearners, loadLearner, saveLearner, setActiveLearner } from '../engine/storage'
+import { temporaryProgress, DEMO_LEARNER, getActiveLearnerName, listLearners, loadLearner, saveLearner, setActiveLearner } from '../engine/storage'
 
 interface LearnerCtx {
   learner: LearnerState
@@ -35,7 +35,12 @@ export function LearnerProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value = useMemo(() => ({ learner, learners, switchLearner, update }), [learner, learners, switchLearner, update])
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>
+  return <Ctx.Provider value={value}>
+    {temporaryProgress() && <div role="status" style={{ padding: '12px 20px', background: '#fff4da', color: '#493513', textAlign: 'center' }}>
+      Temporary session. This browser cannot safely save progress. Open For parents and download progress before leaving.
+    </div>}
+    {children}
+  </Ctx.Provider>
 }
 
 export function useLearner(): LearnerCtx {
