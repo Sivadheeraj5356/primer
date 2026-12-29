@@ -1,42 +1,18 @@
 # Primer
 
-```
-   \rlrrlrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrlrrrr\   
- trrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrx 
-rrsrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsrr
-rsrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
-rrrrrrrrrrrrrlxxxxxxxxxxxxxxxxxxxxlrrrrrrrrrrrrr
-rrrrrrrrrrrrlo3yyyyyyyyyyyyyyyyyy3olrrrrrrrrrrrr
-rrrrrrrrrrrrxmQQQQQQQQQQQQQQQQQQQQmxrrrrrrrrrrrr
-rrrrrrrrrrrrcz6pppppppppppppppppp6zcrrrrrrrrrrrr
-rrrrrrrrrrrrl}[[[[[[[[[[[[[[[[[[[[}lrrrrrrrrrrrr
-rrrrrrrrrrrrxFMBBBBBBBBBBBBBBBBBBM5xrrrrrrrrrrrr
-rrrrrrrrrrrrl}[[[[[[[[[[[[[[1tttae?clrrrrrrrrrrr
-rrrrrrrrrrrrcjq666666666666qz}oLnnuz!rrrrrrrrrrr
-rrrrrrrrrrrrxwAkkkkkkkkkkkkAqf3333333Lsrrrrrrrrr
-rrrrrrrrrrrrrllllllllllllllIyyyyyyyyy3?lrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrlr7y333333y7rrrrrrrrrr
-rrrrrrrrrrrrrrrrrrrrrrrrrrrrl}ajuuja}lrrrrrrrrrr
-rsrrrrrrrrrrrrrrrrrrrrrrrrrrrllllllllrrrrrrrrrsr
-rrsrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrsrr
- xrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrx 
-   \rrrrlrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr\   
-```
+Short reading, writing and arithmetic activities for early learners. Parents can review progress and carry a backup between browsers.
 
-*Logo art rendered with [ASCII Magic](https://www.ascii-magic.com/)'s free engine - see `docs/design-tools.md`.*
+[Open Primer](https://primer-tutor.sivadheeraj5356.workers.dev/) · [First steps](#first-steps) · [Contributing](#contributing)
 
-An adaptive tutor for young children: reading, writing, and arithmetic at the
-quality of a devoted private tutor - and the first stone on a much longer road.
+## First steps
 
-In Neal Stephenson's *The Diamond Age*, a girl is given an interactive book
-that adapts to her completely: it teaches her to read, then to reason, and
-grows as she grows. We're a long way from that book. But the first step - a
-patient, adaptive tutor for early reading, writing and arithmetic - is
-buildable today. This repository is that first step, running as a real,
-working prototype.
+### Try a learning path
 
-**Live demo:** (link will appear here when the first preview is approved)
+Open an activity, answer a question and follow the feedback. In the parents area, download progress before changing devices. When storage is blocked or full, the app offers a temporary session.
+
+### Check a release
+
+Run `npm ci`, `npm run typecheck` and `npm run build`. Start `npm run preview -- --port 4184`, then run `node scripts/clickthrough.mjs` in another terminal. AI routes require a configured Worker.
 
 ## Routes
 
@@ -71,7 +47,7 @@ small restore script in `index.html` keep deep links like `/app` working.
 - **A parent dashboard** - per-skill mastery, unlock status, session
   history, and one-click deletion of everything stored on the device.
 
-## Honest boundaries
+## Limitations
 
 This is a prototype, and it says so inside the app:
 
@@ -138,3 +114,7 @@ for this project, what their free tiers actually allow, and which were used.
 
 MIT. The name and spirit nod to *The Diamond Age* by Neal Stephenson; all
 code, stories and content in this repository are original work.
+
+## Contributing
+
+Include a minimal reproduction, expected behavior and the checks you ran. Use synthetic inputs and remove credentials from examples. For changes to the workflow above, show the result before and after the change.
